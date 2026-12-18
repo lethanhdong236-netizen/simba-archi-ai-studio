@@ -3920,6 +3920,8 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
   <p style="color:#64748b;font-size:12px;margin:0 0 10px">Chưa có khóa? Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#c6a15b">aistudio.google.com/apikey</a>. Khóa chỉ lưu trên máy của bạn.</p>
   <div id="td-err" style="color:#f87171;font-size:13px;min-height:18px"></div>
   <button id="td-go" style="width:100%;padding:13px;border:0;border-radius:10px;background:#c6a15b;color:#101e33;font-weight:800;font-size:15px;cursor:pointer">Kích hoạt và vào app</button>
+  <button id="td-trial-free" style="width:100%;margin-top:10px;padding:13px;border:1px solid #c6a15b;border-radius:10px;background:transparent;color:#c6a15b;font-weight:800;font-size:15px;cursor:pointer">Dùng thử miễn phí 3 ngày</button>
+  <p style="color:#94a3b8;font-size:12px;text-align:center;margin:8px 0 0">Bất kỳ Gmail nào cũng dùng thử được 3 ngày. Hết hạn app tự khóa, mua bản vĩnh viễn 900.000đ để dùng tiếp.</p>
   <p style="color:#64748b;font-size:12px;text-align:center;margin:16px 0 0">Chưa có mã? Liên hệ TD STUDIO: 0388 592 746</p>
  </div>
 </div>
@@ -3979,6 +3981,19 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
    try{localStorage.setItem(KEY,JSON.stringify(lic));}catch(e){}
    try{var gk=document.getElementById('td-gemini-key').value.trim();if(gk)localStorage.setItem(GKEY,gk);}catch(e){}
    document.getElementById('td-lock').style.display='none';badge(lic);
+ };
+ var tb=document.getElementById('td-trial-free');
+ if(tb)tb.onclick=function(){
+   var email=document.getElementById('td-email').value.trim().toLowerCase();
+   var err=document.getElementById('td-err');
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Nhập Gmail của bạn để bắt đầu dùng thử 3 ngày.';return;}
+   var used=[];try{used=JSON.parse(localStorage.getItem('td-simba-trial-used')||'[]');}catch(e){}
+   if(used.indexOf(email)>=0){err.textContent='Gmail này đã dùng thử 3 ngày. Liên hệ TD STUDIO 0388 592 746 để mua bản vĩnh viễn 900.000đ.';return;}
+   used.push(email);localStorage.setItem('td-simba-trial-used',JSON.stringify(used));
+   var exp=Date.now()+3*24*3600*1000;
+   localStorage.setItem(KEY,JSON.stringify({email:email,exp:exp,trial:true}));
+   document.getElementById('td-lock').style.display='none';
+   location.reload();
  };
 })();
 </script>
