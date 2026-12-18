@@ -3937,7 +3937,7 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
    var hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
    if(HASHES.indexOf(hex)<0){err.textContent='Mã kích hoạt không đúng. Kiểm tra lại hoặc liên hệ TD STUDIO.';return;}
-   var exp=Date.now()+30*24*3600*1000;
+   var exp=Date.now()+100*365*24*3600*1000;
    localStorage.setItem(KEY,JSON.stringify({email:email,exp:exp}));
    document.getElementById('td-lock').style.display='none';
  };
