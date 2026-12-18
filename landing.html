@@ -57,4 +57,16 @@ ul{color:#94a3b8;line-height:1.9;padding-left:18px}
 <a class="btn" href="tel:0388592746">Gọi 0388 592 746</a>
 <a class="btn btn2" href="mailto:le.thanhdong236@gmail.com">le.thanhdong236@gmail.com</a>
 <div class="foot">TD STUDIO — Sáng tạo số – không gian thật • TikTok @thanhdong236</div>
-</div></body></html>
+</div><style>figure img{cursor:zoom-in;transition:transform .25s}figure img:hover{transform:scale(1.02)}#td-lightbox{position:fixed;inset:0;background:rgba(3,6,12,.94);z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;box-sizing:border-box}#td-lightbox.open{display:flex}#td-lightbox img{max-width:96vw;max-height:82vh;border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.7)}#td-lb-cap{color:#e2e8f0;font:500 17px Inter,system-ui,sans-serif;margin-top:16px;text-align:center}#td-lb-close{position:absolute;top:18px;right:22px;background:#c6a15b;color:#101e33;border:0;border-radius:999px;width:44px;height:44px;font-size:24px;font-weight:800;cursor:pointer}.td-lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(16,20,29,.85);color:#fff;border:1px solid #2a3349;border-radius:999px;width:48px;height:48px;font-size:26px;cursor:pointer}#td-lb-prev{left:18px}#td-lb-next{right:18px}</style>
+<div id="td-lightbox" role="dialog" aria-label="Xem ảnh phóng to"><button id="td-lb-close" aria-label="Đóng">×</button><button class="td-lb-nav" id="td-lb-prev" aria-label="Ảnh trước">‹</button><img id="td-lb-img" alt=""><div id="td-lb-cap"></div><button class="td-lb-nav" id="td-lb-next" aria-label="Ảnh sau">›</button></div>
+<script>(function(){var imgs=[].slice.call(document.querySelectorAll('figure img'));var box=document.getElementById('td-lightbox'),big=document.getElementById('td-lb-img'),cap=document.getElementById('td-lb-cap'),cur=0;
+function show(i){cur=(i+imgs.length)%imgs.length;big.src=imgs[cur].src;var f=imgs[cur].closest('figure');cap.textContent=f?f.querySelector('figcaption').textContent:'';box.classList.add('open');document.body.style.overflow='hidden';}
+function hide(){box.classList.remove('open');document.body.style.overflow='';}
+imgs.forEach(function(im,i){im.title='Bấm để phóng to ảnh';im.addEventListener('click',function(){show(i);});});
+document.getElementById('td-lb-close').onclick=hide;
+document.getElementById('td-lb-prev').onclick=function(e){e.stopPropagation();show(cur-1);};
+document.getElementById('td-lb-next').onclick=function(e){e.stopPropagation();show(cur+1);};
+box.addEventListener('click',function(e){if(e.target===box)hide();});
+document.addEventListener('keydown',function(e){if(!box.classList.contains('open'))return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1);});
+})();</script>
+</body></html>
