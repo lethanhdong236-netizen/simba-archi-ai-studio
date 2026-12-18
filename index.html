@@ -1096,7 +1096,7 @@
         // =========================================================================
         // 1. CONSTANTS, MODELS & GLOBAL STATE
         // =========================================================================
-        const apiKey = "";
+        function getGeminiKey(){try{return (localStorage.getItem('td-simba-archi-gemini-key')||'').trim();}catch(e){return '';}}
         const VISION_MODEL = "gemini-3-flash-preview";
         const PRIMARY_IMAGE_MODEL = "gemini-3.1-flash-image";
         const FALLBACK_IMAGE_MODEL = "gemini-3.1-flash-lite-image";
@@ -1950,7 +1950,7 @@
         }
 
         async function callVisionJsonModel(parts, responseSchema) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${VISION_MODEL}:generateContent?key=${apiKey}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${VISION_MODEL}:generateContent?key=${encodeURIComponent(getGeminiKey())}`;
             const payload = {
                 contents: [{ role: "user", parts }],
                 generationConfig: {
@@ -1981,7 +1981,7 @@
             let lastErr = null;
 
             for (const model of modelsToTry) {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(getGeminiKey())}`;
                 const baseGenCfg = {
                     responseModalities: ["IMAGE", "TEXT"]
                 };
@@ -3905,16 +3905,19 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
         };
     </script>
 
-<!-- KHOA DANG NHAP + MA KICH HOAT TD STUDIO -->
+<!-- KHOA DANG NHAP + MA KICH HOAT TD STUDIO v3: trial khong gia han lai duoc, khong ha cap vinh vien, nut dang xuat/doi ma, nhap khoa Gemini -->
 <div id="td-lock" style="position:fixed;inset:0;z-index:99999;background:#090b10;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif">
  <div style="width:min(92vw,400px);background:#10141d;border:1px solid #2a3349;border-radius:18px;padding:32px 28px;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.55)">
   <div style="font-size:13px;letter-spacing:3px;color:#c6a15b;font-weight:700">TD STUDIO</div>
   <h1 style="font-size:24px;margin:10px 0 4px">SIMBA ARCHI.AI Studio</h1>
-  <p style="color:#94a3b8;font-size:14px;margin:0 0 22px">Render Pro — đăng nhập bằng email và mã kích hoạt Dong cấp.</p>
+  <p style="color:#94a3b8;font-size:14px;margin:0 0 22px">Render Pro — đăng nhập bằng email và mã kích hoạt Dong cấp. Mã dùng thử dùng được 3 ngày kể từ lần nhập đầu tiên.</p>
   <label style="font-size:13px;color:#94a3b8">Email</label>
   <input id="td-email" type="email" placeholder="email@cuaban.com" style="width:100%;margin:6px 0 14px;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#e2e8f0;box-sizing:border-box">
   <label style="font-size:13px;color:#94a3b8">Mã kích hoạt</label>
-  <input id="td-code" type="text" placeholder="SIMBA-XXXX-XXXX" style="width:100%;margin:6px 0 8px;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#e2e8f0;box-sizing:border-box;text-transform:uppercase">
+  <input id="td-code" type="text" placeholder="SIMBA-XXXX-XXXX hoặc TRIAL-XXXX-XXXX" style="width:100%;margin:6px 0 8px;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#e2e8f0;box-sizing:border-box;text-transform:uppercase">
+  <label style="font-size:13px;color:#94a3b8">Khóa Gemini API của bạn (để render)</label>
+  <input id="td-gemini-key" type="password" placeholder="Dán khóa Gemini API vào đây" style="width:100%;margin:6px 0 6px;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#e2e8f0;box-sizing:border-box">
+  <p style="color:#64748b;font-size:12px;margin:0 0 10px">Chưa có khóa? Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#c6a15b">aistudio.google.com/apikey</a>. Khóa chỉ lưu trên máy của bạn.</p>
   <div id="td-err" style="color:#f87171;font-size:13px;min-height:18px"></div>
   <button id="td-go" style="width:100%;padding:13px;border:0;border-radius:10px;background:#c6a15b;color:#101e33;font-weight:800;font-size:15px;cursor:pointer">Kích hoạt và vào app</button>
   <p style="color:#64748b;font-size:12px;text-align:center;margin:16px 0 0">Chưa có mã? Liên hệ TD STUDIO: 0388 592 746</p>
@@ -3922,26 +3925,60 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
 </div>
 <script>
 (function(){
- var BOUND=["d0ca05126e39b8aecd7b038f6decbf3f54856e72c0e6ef846c6e49a4f5635fd0", "e674f02b52f27bacbf6c75112fff651be748269244bb8115cf339fc2170440a4", "5f21b62bfecfc25af7597503130d052ac91b89b066896e03fea3edd9d31183c4"];
+ var BOUND=["d0ca05126e39b8aecd7b038f6decbf3f54856e72c0e6ef846c6e49a4f5635fd0", "5f21b62bfecfc25af7597503130d052ac91b89b066896e03fea3edd9d31183c4"];
  var TRIAL=["2331bc4ce8e1ea6915b1055d4b62838688605ff49e2b459e72fbf6b9c28e16db"];
- var KEY='td-simba-archi-license';
- function ok(){
-   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
-   if(s&&s.exp>Date.now()){document.getElementById('td-lock').style.display='none';return true;}}catch(e){}
-   return false;}
- if(ok())return;
+ var KEY='td-simba-archi-license', GKEY='td-simba-archi-gemini-key', TKEY='td-simba-archi-trial-used';
+ var DAY=24*3600*1000;
+ function read(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+ try{document.getElementById('td-gemini-key').value=localStorage.getItem(GKEY)||'';}catch(e){}
+ var kb=document.createElement('button');kb.textContent='Khóa Gemini';
+ kb.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99998;background:#10141d;color:#c6a15b;border:1px solid #2a3349;border-radius:10px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:Inter,system-ui,sans-serif';
+ kb.onclick=function(){var cur='';try{cur=localStorage.getItem(GKEY)||'';}catch(e){}
+  var v=prompt('Dán khóa Gemini API của bạn (lấy tại aistudio.google.com/apikey). Khóa chỉ lưu trên máy này:',cur);
+  if(v!==null){try{localStorage.setItem(GKEY,v.trim());}catch(e){} alert(v.trim()?'Đã lưu khóa Gemini. Bạn render được rồi.':'Đã xóa khóa Gemini.');}};
+ document.body.appendChild(kb);
+ function badge(s){
+  var b=document.getElementById('td-badge'); if(b)b.remove();
+  if(!s)return;
+  b=document.createElement('button');b.id='td-badge';
+  var label=(s.type==='trial')
+    ? 'Dùng thử: còn '+Math.max(0,Math.ceil((s.exp-Date.now())/DAY))+' ngày · '+s.email+' · Đăng xuất/đổi mã'
+    : 'Bản vĩnh viễn · '+s.email+' · Đăng xuất/đổi mã';
+  b.textContent=label;
+  b.style.cssText='position:fixed;left:14px;bottom:14px;z-index:99998;background:#10141d;color:#c6a15b;border:1px solid #2a3349;border-radius:10px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:Inter,system-ui,sans-serif';
+  b.onclick=function(){if(confirm('Đăng xuất khỏi mã hiện tại để nhập mã khác? Mã dùng thử đã dùng vẫn tính từ lần nhập đầu tiên, không được thêm ngày.')){
+    try{localStorage.removeItem(KEY);}catch(e){} location.reload();}};
+  document.body.appendChild(b);
+ }
+ var cur=read(KEY);
+ if(cur&&cur.exp>Date.now()){document.getElementById('td-lock').style.display='none';badge(cur);return;}
+ if(cur&&cur.type==='trial'){
+  document.getElementById('td-err').textContent='Mã dùng thử đã hết 3 ngày. Liên hệ TD STUDIO 0388 592 746 để mua bản vĩnh viễn 900.000đ.';
+ }
  document.getElementById('td-go').onclick=async function(){
-   var email=document.getElementById('td-email').value.trim();
+   var email=document.getElementById('td-email').value.trim().toLowerCase();
    var code=document.getElementById('td-code').value.trim().toUpperCase();
    var err=document.getElementById('td-err');
    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Email chưa đúng định dạng.';return;}
-   var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email.toLowerCase()+'|'+code));
+   var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email+'|'+code));
    var hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
    var isTrial=TRIAL.indexOf(hex)>=0;
    if(BOUND.indexOf(hex)<0&&!isTrial){err.textContent='Mã không khớp với email này. Mỗi mã chỉ dùng cho một email đã đăng ký.';return;}
-   var exp=Date.now()+(isTrial?3:100*365)*24*3600*1000;
-   localStorage.setItem(KEY,JSON.stringify({email:email,exp:exp}));
-   document.getElementById('td-lock').style.display='none';
+   var exp;
+   if(isTrial){
+     var used=read(TKEY)||{};
+     if(used[hex]){exp=used[hex];}              // da dung: giu nguyen han cu, khong them 3 ngay
+     else{exp=Date.now()+3*DAY;used[hex]=exp;try{localStorage.setItem(TKEY,JSON.stringify(used));}catch(e){}}
+     if(exp<=Date.now()){err.textContent='Mã dùng thử này đã hết 3 ngày kể từ lần nhập đầu tiên, không dùng lại được. Liên hệ TD STUDIO 0388 592 746 để mua bản vĩnh viễn 900.000đ.';return;}
+   }else{
+     exp=Date.now()+100*365*DAY;
+   }
+   var old=read(KEY);
+   if(old&&old.exp>exp){exp=old.exp;}          // khong ha cap: dang vinh vien thi trial khong rut ngan han
+   var lic={email:email,exp:exp,type:isTrial?'trial':'perpetual'};
+   try{localStorage.setItem(KEY,JSON.stringify(lic));}catch(e){}
+   try{var gk=document.getElementById('td-gemini-key').value.trim();if(gk)localStorage.setItem(GKEY,gk);}catch(e){}
+   document.getElementById('td-lock').style.display='none';badge(lic);
  };
 })();
 </script>
