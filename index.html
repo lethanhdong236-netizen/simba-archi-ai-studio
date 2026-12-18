@@ -3922,7 +3922,7 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
 </div>
 <script>
 (function(){
- var HASHES=["1824480d99f60c944d9e0bb102ea40e35406c67c72645c054a47b274056c9ac7", "5b8802458742ae311e3fdf99bb4a0584bf00eb784b82db0e4d6377b227c37ce8", "33ee024d18f5fd28297fbfdfc06a569f5edb8080907115aed118a06b6ab88f59", "f87b337db340fde0fe8918b5d01d6694bf8bc2aaf2a056d0d7c1d793738fd90b", "767f5bf3c4b1e3d2f70b35476f4342485b88ca2bdcef4b4f66942a3518e9a308", "497bd9811659708bc1f677b33b8dc44cad7ea34936bf82fd281725c16fb71280", "c2192cf600185d984ae265cd76b38c6f31ae7dea16b06f82c93376266452630c", "c2009c875a3d656d0ea64c9de6ae681e858bee28ea17d98205d8d73fa7bfcec1", "f9d367eb89aba469b31e247c61e982a072e2f354976da6d45ac27428c856edc7", "13e5c4202e0d6c6bfa05eb88229f40396f0a9e1883033c72f46979cb9c18b050", "e281f0e06d2cf3677485212d5ac65ccbad0a5b08d341c491c9b5ace8f734b81c"];
+ var BOUND=["d0ca05126e39b8aecd7b038f6decbf3f54856e72c0e6ef846c6e49a4f5635fd0"];
  var KEY='td-simba-archi-license';
  function ok(){
    try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -3934,9 +3934,9 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
    var code=document.getElementById('td-code').value.trim().toUpperCase();
    var err=document.getElementById('td-err');
    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Email chưa đúng định dạng.';return;}
-   var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
+   var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email.toLowerCase()+'|'+code));
    var hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-   if(HASHES.indexOf(hex)<0){err.textContent='Mã kích hoạt không đúng. Kiểm tra lại hoặc liên hệ TD STUDIO.';return;}
+   if(BOUND.indexOf(hex)<0){err.textContent='Mã không khớp với email này. Mỗi mã chỉ dùng cho một email đã đăng ký.';return;}
    var exp=Date.now()+100*365*24*3600*1000;
    localStorage.setItem(KEY,JSON.stringify({email:email,exp:exp}));
    document.getElementById('td-lock').style.display='none';
