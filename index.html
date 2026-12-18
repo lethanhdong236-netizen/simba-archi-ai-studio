@@ -3923,6 +3923,7 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
 <script>
 (function(){
  var BOUND=["d0ca05126e39b8aecd7b038f6decbf3f54856e72c0e6ef846c6e49a4f5635fd0", "e674f02b52f27bacbf6c75112fff651be748269244bb8115cf339fc2170440a4", "5f21b62bfecfc25af7597503130d052ac91b89b066896e03fea3edd9d31183c4"];
+ var TRIAL=["2331bc4ce8e1ea6915b1055d4b62838688605ff49e2b459e72fbf6b9c28e16db"];
  var KEY='td-simba-archi-license';
  function ok(){
    try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -3936,8 +3937,9 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Email chưa đúng định dạng.';return;}
    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email.toLowerCase()+'|'+code));
    var hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-   if(BOUND.indexOf(hex)<0){err.textContent='Mã không khớp với email này. Mỗi mã chỉ dùng cho một email đã đăng ký.';return;}
-   var exp=Date.now()+100*365*24*3600*1000;
+   var isTrial=TRIAL.indexOf(hex)>=0;
+   if(BOUND.indexOf(hex)<0&&!isTrial){err.textContent='Mã không khớp với email này. Mỗi mã chỉ dùng cho một email đã đăng ký.';return;}
+   var exp=Date.now()+(isTrial?3:100*365)*24*3600*1000;
    localStorage.setItem(KEY,JSON.stringify({email:email,exp:exp}));
    document.getElementById('td-lock').style.display='none';
  };
