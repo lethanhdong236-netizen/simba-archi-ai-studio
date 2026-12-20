@@ -911,7 +911,7 @@ $("dlViewerBtn").addEventListener("click",function(){
 /* ---------- entry: customer link vs creator ---------- */
 function params(){
   var p=new URLSearchParams(window.location.search);
-  if(!p.get("vr360")&&window.location.hash.length>1){
+  if(!p.get("vr360")&&!p.get("tour")&&window.location.hash.length>1){
     var h=new URLSearchParams(window.location.hash.slice(1));
     h.forEach(function(v,k){ if(!p.get(k)) p.set(k,v); });
   }
@@ -919,9 +919,33 @@ function params(){
 }
 var p=params();
 var imgParam=p.get("vr360")||p.get("img")||p.get("image")||p.get("url");
+var tourParam=(p.get("tour")||"").trim().toLowerCase();
 syncSpinBtn();
 resize();
-if(imgParam){
+if(!imgParam&&tourParam){
+  document.body.classList.add("viewer-only");
+  resize();
+  setTitle(p.get("title")||"Tour VR 360°");
+  if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(tourParam)){
+    showError("Mã tour chưa đúng dạng. Hãy xin lại link hoặc mã QR mới từ TD STUDIO.");
+    $("retryBtn").style.display="none";
+  }else{
+    fetch("tours.json",{cache:"no-cache"}).then(function(r){
+      if(!r.ok) throw new Error("registry");
+      return r.json();
+    }).then(function(tours){
+      var tour=tours&&tours[tourParam];
+      if(!tour||!validHttpUrl(tour.image||"")){
+        showError("Chưa tìm thấy tour này. Hãy xin lại link hoặc mã QR mới từ TD STUDIO.");
+        $("retryBtn").style.display="none";
+        return;
+      }
+      loadPanorama(tour.image,p.get("title")||tour.title||"Tour VR 360°",false);
+    }).catch(function(){
+      showError("Chưa tải được thông tin tour. Hãy kiểm tra mạng rồi thử lại.");
+    });
+  }
+}else if(imgParam){
   document.body.classList.add("viewer-only");
   resize();
   if(validHttpUrl(imgParam)){
