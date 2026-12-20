@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Xem ảnh VR 360° của TD STUDIO — kéo để xoay, chụm hai ngón để phóng to. Khách mở link hoặc quét QR là xem ngay, không cần đăng nhập." />
+<link rel="icon" href="data:," />
+<title>VR 360° — TD STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  :root{
+    --navy:#101E33; --navy2:#0A1424; --panel:#16263F; --panel2:#1B2E4C;
+    --gold:#C6A15B; --gold2:#E3C078; --ink:#F2EEE4; --muted:#A9B4C6;
+    --line:rgba(198,161,91,.28); --ok:#3ECF8E; --err:#FF7A6B;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:radial-gradient(1100px 620px at 85% -10%,#1D3357 0%,var(--navy) 46%,var(--navy2) 100%);
+    color:var(--ink); min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,textarea{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+  /* ---------- Creator layout ---------- */
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 56px}
+  /* viewer-only: dissolve layout wrappers so the fixed stage stays visible */
+  body.viewer-only .wrap,body.viewer-only .grid,
+  body.viewer-only .grid>div:last-child{display:contents}
+  body.viewer-only .brandrow,body.viewer-only h1,body.viewer-only .lede,
+  body.viewer-only .grid>div:first-child,body.viewer-only .steps{display:none}
+  .brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.14em;font-size:22px}
+  .brand em{font-style:normal;color:var(--gold)}
+  .brandsub{font-size:11px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+  .badge{margin-left:auto;border:1px solid var(--line);color:var(--gold2);border-radius:999px;
+    padding:7px 14px;font-family:Oswald,sans-serif;letter-spacing:.18em;font-size:13px}
+  h1{font-family:Oswald,sans-serif;font-weight:500;font-size:clamp(30px,5vw,50px);
+    line-height:1.12;margin:26px 0 10px;max-width:16em}
+  h1 .gold{color:var(--gold2)}
+  .lede{color:var(--muted);max-width:62ch;line-height:1.65;margin:0 0 28px;font-size:16px}
+  .grid{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:22px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px}
+  .panel h2{font-family:Oswald,sans-serif;font-weight:500;letter-spacing:.06em;font-size:19px;margin:0 0 16px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--gold2);margin:16px 0 7px;letter-spacing:.02em}
+  label:first-of-type{margin-top:0}
+  input[type="url"],input[type="text"],textarea{
+    width:100%;background:#0C1830;border:1px solid rgba(169,180,198,.35);color:var(--ink);
+    border-radius:12px;padding:13px 14px;min-height:48px;font-size:15px}
+  input::placeholder,textarea::placeholder{color:#6E7C93}
+  .hintline{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:7px}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .btn{border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);
+    padding:12px 18px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;
+    text-decoration:none;justify-content:center}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1A1405;border-color:transparent}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.small{min-height:40px;padding:8px 14px;font-size:13.5px;border-radius:10px}
+  .msg{display:none;margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
+  .msg.err{display:block;background:rgba(255,122,107,.12);border:1px solid rgba(255,122,107,.5);color:#FFC4BC}
+  .msg.ok{display:block;background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.45);color:#B9F2D8}
+
+  .result{display:none;margin-top:22px}
+  .result.show{display:block}
+  .qrbox{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-top:6px}
+  #qrCanvas{background:#fff;border-radius:14px;width:196px;height:196px;flex:none}
+  .qrmeta{flex:1;min-width:210px}
+  .qrmeta p{color:var(--muted);font-size:14px;line-height:1.6;margin:2px 0 14px}
+  textarea#shareLink{resize:none;font-size:13px;line-height:1.5;word-break:break-all}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  @media(max-width:900px){.steps{grid-template-columns:1fr}}
+  .step{background:rgba(22,38,63,.72);border:1px solid rgba(169,180,198,.18);border-radius:var(--radius);padding:18px}
+  .step b{font-family:Oswald,sans-serif;color:var(--gold);font-size:26px;font-weight:600;display:block;margin-bottom:6px}
+  .step h3{margin:0 0 6px;font-size:15.5px}
+  .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+  code,.codebox{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .codebox{background:#0C1830;border:1px solid rgba(169,180,198,.25);border-radius:12px;
+    padding:14px;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:#CFE0F5;margin:0}
+  details{margin-top:22px}
+  summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--gold2)}
+  .filelabel{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;
+    border:1.5px dashed rgba(198,161,91,.55);border-radius:12px;padding:16px;cursor:pointer;
+    color:var(--gold2);font-weight:600;font-size:14.5px;text-align:center;min-height:56px}
+  .filelabel:hover{background:rgba(198,161,91,.1)}
+  .dropoverlay{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;
+    background:rgba(10,20,36,.82);border:3px dashed var(--gold);border-radius:inherit;
+    font-family:Oswald,sans-serif;font-size:24px;letter-spacing:.04em;color:var(--gold2);text-align:center;padding:24px}
+  .dropoverlay.show{display:flex}
+
+  /* ---------- Viewer stage ---------- */
+  #stage{position:relative;border-radius:var(--radius);overflow:hidden;background:#000;
+    border:1px solid var(--line);height:min(68dvh,640px);min-height:380px;touch-action:none;
+    user-select:none;-webkit-user-select:none}
+  body.viewer-only #stage{position:fixed;inset:0;height:100dvh;min-height:0;border:0;border-radius:0;z-index:50}
+  #stage canvas.gl,#stage canvas.flat{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  #stage canvas:active{cursor:grabbing}
+  #backBtn{position:absolute;top:16px;right:16px;z-index:6;background:rgba(10,20,36,.72);color:var(--ink);
+    border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;display:none}
+  body.from-creator #backBtn{display:block}
+  .hintpill{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:5;
+    background:rgba(10,20,36,.78);border:1px solid var(--line);color:var(--ink);
+    padding:10px 18px;border-radius:999px;font-size:14px;white-space:nowrap;pointer-events:none;
+    transition:opacity .6s ease;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
+  .hintpill.gone{opacity:0}
+  @media(max-width:560px){.hintpill{bottom:104px;font-size:13px}}
+  .controls{position:absolute;left:50%;transform:translateX(-50%);z-index:6;
+    bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 10px),calc(var(--bottom-padding,0px) + 10px));
+    display:flex;gap:8px;background:rgba(10,20,36,.78);border:1px solid var(--line);
+    border-radius:999px;padding:7px;backdrop-filter:blur(8px)}
+  .controls button{width:48px;height:48px;min-height:48px;border-radius:50%;border:0;background:transparent;
+    color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+  .controls button:hover{background:rgba(198,161,91,.22)}
+  .controls button.on{background:var(--gold);color:#1A1405}
+  .controls svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .loading{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;gap:16px;
+    align-items:center;justify-content:center;background:rgba(8,15,28,.86);text-align:center;padding:24px}
+  .loading[hidden]{display:none}
+  .spin{width:52px;height:52px;border-radius:50%;border:4px solid rgba(198,161,91,.25);
+    border-top-color:var(--gold);animation:sp 0.9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+  .loading p{margin:0;color:var(--muted);font-size:15px}
+  .errbox{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;gap:12px;
+    align-items:center;justify-content:center;background:rgba(8,15,28,.92);text-align:center;padding:28px}
+  .errbox[hidden]{display:none}
+  .errbox h2{font-family:Oswald,sans-serif;font-weight:500;margin:0;font-size:24px}
+  .errbox p{color:var(--muted);max-width:46ch;line-height:1.65;margin:0;font-size:15px}
+  .warnbar{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:5;display:none;
+    background:rgba(90,58,8,.88);border:1px solid var(--gold);color:#FFE9BE;border-radius:999px;
+    padding:8px 16px;font-size:13px;max-width:92vw;text-align:center}
+  .warnbar.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="creator">
+  <div class="brandrow">
+    <div>
+      <div class="brand">TD <em>STUDIO</em></div>
+      <div class="brandsub">Kiến trúc • Nội thất • Video</div>
+    </div>
+    <div class="badge">VR 360°</div>
+  </div>
+
+  <h1>Tạo link &amp; mã QR <span class="gold">VR 360°</span> gửi khách</h1>
+  <p class="lede">Dán link ảnh 360° đã đưa lên kho công khai (ImgBB, Cloudinary…), trang này ghép thành
+  link xem xoay được kèm mã QR. Khách quét QR là mở ngay trên điện thoại — không cần đăng nhập
+  tài khoản của bạn, kéo để xoay và chụm hai ngón để phóng to.</p>
+
+  <div class="grid">
+    <div>
+      <section class="panel" aria-labelledby="formTitle">
+        <h2 id="formTitle">Thông tin tour 360°</h2>
+
+        <label for="imgUrl">Link ảnh 360° công khai (https)</label>
+        <input id="imgUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="https://i.ibb.co/xxxxxxx/phong-khach-360.jpg" />
+        <div class="hintline">Ảnh equirectangular tỉ lệ 2:1 (ví dụ 4096×2048 hoặc 8192×4096).
+        Link phải mở được ở chế độ ẩn danh — không dùng link Gemini hay link cần đăng nhập.</div>
+
+        <label for="tourTitle">Tên tour hiển thị cho khách</label>
+        <input id="tourTitle" type="text" autocomplete="off" placeholder="Ví dụ: Phòng khách Indochine — Nhà anh Tuấn, Huế" />
+
+        <label for="baseUrl">Địa chỉ viewer trên GitHub Pages</label>
+        <input id="baseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               value="https://lethanhdong236-netizen.github.io/simba-archi-ai-studio/vr360/" />
+        <div class="hintline">Nơi đặt trang viewer này. Chỉ sửa khi đổi hosting.</div>
+
+        <div class="btnrow">
+          <button class="btn primary" id="makeBtn" type="button">Tạo link &amp; QR</button>
+          <button class="btn" id="previewBtn" type="button">Xem thử toàn màn hình</button>
+          <button class="btn" id="sampleBtn" type="button">Ảnh mẫu</button>
+        </div>
+        <label class="filelabel" for="fileInput">Chọn hoặc kéo thả ảnh 360° (2:1) vào đây để xem thử</label>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <div class="hintline">Ảnh từ máy chỉ xem thử tại chỗ, không tạo được link gửi khách —
+        muốn gửi khách phải đưa ảnh lên kho công khai trước rồi dán link vào ô trên.</div>
+
+        <div class="msg" id="formMsg" role="status"></div>
+
+        <div class="result" id="result">
+          <label for="shareLink">Link gửi khách</label>
+          <textarea id="shareLink" rows="3" readonly></textarea>
+          <div class="btnrow" style="margin-top:12px">
+            <button class="btn primary small" id="copyBtn" type="button">Sao chép link</button>
+            <a class="btn small" id="openBtn" href="#" target="_blank" rel="noopener">Mở thử như khách</a>
+          </div>
+          <div class="qrbox">
+            <canvas id="qrCanvas" width="512" height="512" aria-label="Mã QR của link VR 360°"></canvas>
+            <div class="qrmeta">
+              <p>Khách quét mã này bằng camera điện thoại là vào thẳng tour 360°.
+              Tải ảnh QR về để gửi Zalo/Facebook hoặc in kèm hồ sơ.</p>
+              <button class="btn small" id="dlQrBtn" type="button">Tải ảnh QR (PNG)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <details open>
+        <summary>Gắn vào app SIMBA ARCHI — công thức ghép link</summary>
+        <p class="hintline" style="margin:4px 0 12px">Trong app, thay link/QR đang trỏ thẳng tới file ảnh
+        bằng link viewer dưới đây. QR phải mã hóa link viewer, không mã hóa link ảnh phẳng.</p>
+        <pre class="codebox" id="codeBox"></pre>
+        <div class="btnrow" style="margin-top:12px">
+          <button class="btn small" id="copyCodeBtn" type="button">Sao chép đoạn mã</button>
+          <button class="btn small" id="dlViewerBtn" type="button">Tải file viewer để đưa lên GitHub Pages</button>
+        </div>
+        <p class="hintline">File tải về là chính trang này (index.html) — đặt vào thư mục
+        <code>vr360/</code> của repo SIMBA ARCHI. Trang viewer không chứa khóa API nào.</p>
+      </details>
+    </div>
+
+    <div>
+      <div id="stage" aria-label="Khung xem ảnh VR 360 độ">
+        <canvas class="gl" id="glCanvas"></canvas>
+        <canvas class="flat" id="flatCanvas" hidden></canvas>
+        <button id="backBtn" type="button">← Tạo link</button>
+        <div class="dropoverlay" id="dropOverlay">Thả ảnh 360° vào đây để xem thử</div>
+        <div class="warnbar" id="warnBar"></div>
+        <div class="hintpill" id="hintPill">Kéo để xoay &nbsp;•&nbsp; Chụm 2 ngón để phóng to</div>
+        <div class="controls" role="toolbar" aria-label="Điều khiển xem 360 độ">
+          <button id="zoomOutBtn" type="button" aria-label="Thu nhỏ" title="Thu nhỏ">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button id="zoomInBtn" type="button" aria-label="Phóng to" title="Phóng to">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="resetBtn" type="button" aria-label="Về góc nhìn ban đầu" title="Về góc ban đầu">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+          <button id="spinBtn" type="button" aria-label="Tự xoay" title="Tự xoay">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg></button>
+          <button id="gyroBtn" type="button" aria-label="Xoay theo hướng điện thoại" title="Xoay theo điện thoại" hidden>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/></svg></button>
+          <button id="fsBtn" type="button" aria-label="Toàn màn hình" title="Toàn màn hình">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="loading" id="loading" hidden>
+          <div class="spin" aria-hidden="true"></div>
+          <p>Đang tải ảnh 360°…</p>
+        </div>
+        <div class="errbox" id="errBox" hidden>
+          <h2>Chưa tải được ảnh 360°</h2>
+          <p id="errText">Link ảnh có thể chưa công khai hoặc đã hết hạn. Kiểm tra lại link rồi thử lại.</p>
+          <div class="btnrow" style="justify-content:center;margin-top:6px">
+            <button class="btn primary" id="retryBtn" type="button">Thử lại</button>
+            <a class="btn" id="openImgBtn" href="#" target="_blank" rel="noopener">Mở ảnh gốc</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><b>01</b><h3>Đưa ảnh lên kho công khai</h3>
+          <p>App xuất ảnh 360° rồi tải lên ImgBB/Cloudinary, lấy link ảnh trực tiếp dạng https.</p></div>
+        <div class="step"><b>02</b><h3>Tạo link &amp; QR</h3>
+          <p>Dán link ảnh vào trang này (hoặc app tự ghép theo công thức bên dưới) để ra link viewer + QR.</p></div>
+        <div class="step"><b>03</b><h3>Gửi khách</h3>
+          <p>Khách quét QR hoặc bấm link là xoay xem ngay, không đăng nhập, không thấy code hay khóa API.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var stage=$("stage"), glCanvas=$("glCanvas"), flatCanvas=$("flatCanvas");
+var loadingEl=$("loading"), errBox=$("errBox"), errText=$("errText");
+var hintPill=$("hintPill"), warnBar=$("warnBar");
+var DEMO_TITLE="Ảnh mẫu VR 360°";
+
+/* ---------- state ---------- */
+var yaw=0, pitch=0, fov=72;                 // current (rendered)
+var tYaw=0, tPitch=0, tFov=72;              // targets
+var HOME={yaw:0,pitch:0,fov:72};
+var autoSpin=true, gyroOn=false, dirty=true;
+var mode="none";                            // "gl" | "flat"
+var currentUrl="", currentTitle="", isDemo=false;
+var velYaw=0, velPitch=0, dragging=false;
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduced) autoSpin=false;
+
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function markDirty(){ dirty=true; }
+
+/* ---------- WebGL equirect renderer ---------- */
+var gl=null, glProg=null, glTex=null, uLoc={};
+function initGL(){
+  gl = glCanvas.getContext("webgl",{antialias:true,alpha:false}) ||
+       glCanvas.getContext("experimental-webgl");
+  if(!gl) return false;
+  var vs="attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
+  var fs=[
+    "precision highp float;varying vec2 v;",
+    "uniform sampler2D tex;uniform float aspect;uniform float tanF;",
+    "uniform float yaw;uniform float pitch;",
+    "void main(){",
+    " vec3 d=normalize(vec3(v.x*aspect*tanF, v.y*tanF, -1.0));",
+    " float cp=cos(pitch),sp=sin(pitch);",
+    " d=vec3(d.x, cp*d.y-sp*d.z, sp*d.y+cp*d.z);",
+    " float cy=cos(yaw),sy=sin(yaw);",
+    " d=vec3(cy*d.x+sy*d.z, d.y, -sy*d.x+cy*d.z);",
+    " float u=atan(d.x,-d.z)/6.28318530718+0.5;",
+    " float vv=1.0-acos(clamp(d.y,-1.0,1.0))/3.14159265359;",
+    " gl_FragColor=texture2D(tex,vec2(u,vv));",
+    "}"
+  ].join("\n");
+  function shader(type,src){
+    var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) return null;
+    return s;
+  }
+  var vsh=shader(gl.VERTEX_SHADER,vs), fsh=shader(gl.FRAGMENT_SHADER,fs);
+  if(!vsh||!fsh) return false;
+  glProg=gl.createProgram();
+  gl.attachShader(glProg,vsh); gl.attachShader(glProg,fsh); gl.linkProgram(glProg);
+  if(!gl.getProgramParameter(glProg,gl.LINK_STATUS)) return false;
+  gl.useProgram(glProg);
+  var buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  var loc=gl.getAttribLocation(glProg,"p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  ["tex","aspect","tanF","yaw","pitch"].forEach(function(n){ uLoc[n]=gl.getUniformLocation(glProg,n); });
+  glTex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,glTex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  return true;
+}
+var glReady=initGL();
+
+function uploadTexture(source){
+  if(!glReady) return false;
+  try{
+    var max=gl.getParameter(gl.MAX_TEXTURE_SIZE)||8192;
+    var w=source.naturalWidth||source.width, h=source.naturalHeight||source.height;
+    var src=source;
+    if(w>max||h>max){
+      var scale=Math.min(max/w,max/h);
+      var c=document.createElement("canvas");
+      c.width=Math.floor(w*scale); c.height=Math.floor(h*scale);
+      c.getContext("2d").drawImage(source,0,0,c.width,c.height);
+      src=c;
+    }
+    gl.bindTexture(gl.TEXTURE_2D,glTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- flat fallback (host without CORS) ---------- */
+var flatImg=null;
+function drawFlat(w,h){
+  var ctx=flatCanvas.getContext("2d");
+  if(!flatImg){ ctx.fillStyle="#000"; ctx.fillRect(0,0,w,h); return; }
+  var iw=flatImg.naturalWidth, ih=flatImg.naturalHeight;
+  var viewH=ih*(fov/180);                       // vertical slice shown
+  var scale=h/viewH;
+  var drawW=iw*scale, drawH=ih*scale;
+  var cx=((yaw/(Math.PI*2))%1+1)%1;             // 0..1 around
+  var xOff=w/2-cx*drawW;
+  var yOff=h/2-drawH/2+(pitch/(Math.PI/2))*(drawH-h)/2;
+  ctx.fillStyle="#000"; ctx.fillRect(0,0,w,h);
+  for(var i=-1;i<=1;i++) ctx.drawImage(flatImg,xOff+i*drawW,yOff,drawW,drawH);
+}
+
+/* ---------- sizing + render loop ---------- */
+function resize(){
+  var r=stage.getBoundingClientRect();
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  [glCanvas,flatCanvas].forEach(function(c){
+    c.width=Math.max(2,Math.round(r.width*dpr));
+    c.height=Math.max(2,Math.round(r.height*dpr));
+  });
+  markDirty();
+}
+window.addEventListener("resize",resize);
+if(window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+
+var lastT=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+  if(autoSpin && !dragging && !gyroOn){ tYaw+=dt*0.055; markDirty(); }
+  if(!dragging && (Math.abs(velYaw)>0.0004||Math.abs(velPitch)>0.0004)){
+    tYaw+=velYaw; tPitch=clamp(tPitch+velPitch,-1.45,1.45);
+    velYaw*=0.94; velPitch*=0.94; markDirty();
+  }
+  var k=dragging?1:Math.min(1,dt*14);
+  var dy=tYaw-yaw, dp=tPitch-pitch, df=tFov-fov;
+  if(Math.abs(dy)>0.00001||Math.abs(dp)>0.00001||Math.abs(df)>0.001){
+    yaw+=dy*k; pitch+=dp*k; fov+=df*k; markDirty();
+  }
+  if(!dirty||mode==="none") return;
+  dirty=false;
+  var w=glCanvas.width,h=glCanvas.height;
+  if(mode==="gl"&&glReady){
+    gl.viewport(0,0,w,h);
+    gl.uniform1f(uLoc.aspect,w/h);
+    gl.uniform1f(uLoc.tanF,Math.tan(fov*Math.PI/360));
+    gl.uniform1f(uLoc.yaw,yaw);
+    gl.uniform1f(uLoc.pitch,pitch);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }else if(mode==="flat"){
+    drawFlat(flatCanvas.width,flatCanvas.height);
+  }
+}
+requestAnimationFrame(frame);
+
+/* ---------- procedural demo fallback (if asset missing on host) ---------- */
+function proceduralPanorama(){
+  // Built-in sample scene (seamless 2:1) so the single file can be
+  // test-rotated anywhere, even before a real panorama is loaded.
+  var c=document.createElement("canvas"); c.width=2048; c.height=1024;
+  var x=c.getContext("2d");
+  var wall=x.createLinearGradient(0,0,0,1024);
+  wall.addColorStop(0,"#EFE3CB"); wall.addColorStop(0.38,"#E4D2AC");
+  wall.addColorStop(0.62,"#C9AE7E"); wall.addColorStop(1,"#6B5136");
+  x.fillStyle=wall; x.fillRect(0,0,2048,1024);
+  // ceiling beams + pendant lamps
+  x.fillStyle="#4A3421"; x.fillRect(0,96,2048,30);
+  for(var i=0;i<8;i++){
+    var cx=i*256+128;
+    x.strokeStyle="#4A3421"; x.lineWidth=5;
+    x.beginPath(); x.moveTo(cx,126); x.lineTo(cx,196); x.stroke();
+    x.fillStyle="#C6A15B";
+    x.beginPath(); x.moveTo(cx-42,252); x.lineTo(cx+42,252); x.lineTo(cx+20,196);
+    x.lineTo(cx-20,196); x.closePath(); x.fill();
+    x.fillStyle="rgba(255,214,140,.5)";
+    x.beginPath(); x.arc(cx,262,34,0,Math.PI*2); x.fill();
+  }
+  // arched windows with garden view, alternating with wall panels
+  for(var j=0;j<8;j++){
+    var wx=j*256;
+    if(j%2===0){
+      x.fillStyle="#3B2A1A";
+      x.beginPath();
+      x.moveTo(wx+36,640); x.lineTo(wx+36,380);
+      x.arc(wx+128,380,92,Math.PI,0);
+      x.lineTo(wx+220,640); x.closePath(); x.fill();
+      var g=x.createLinearGradient(0,300,0,640);
+      g.addColorStop(0,"#DFF0E4"); g.addColorStop(0.55,"#9CC49A"); g.addColorStop(1,"#4E7A52");
+      x.fillStyle=g;
+      x.beginPath();
+      x.moveTo(wx+50,640); x.lineTo(wx+50,384);
+      x.arc(wx+128,384,78,Math.PI,0);
+      x.lineTo(wx+206,640); x.closePath(); x.fill();
+      x.fillStyle="#3E6B45";
+      [[84,560,58],[150,600,72],[196,545,46]].forEach(function(b){
+        x.beginPath(); x.arc(wx+b[0],b[1],b[2],0,Math.PI*2); x.fill();
+      });
+      x.fillStyle="#3B2A1A"; x.fillRect(wx+122,306,12,334);
+      x.fillRect(wx+50,470,156,10);
+    }else{
+      x.strokeStyle="rgba(74,52,33,.65)"; x.lineWidth=6;
+      x.strokeRect(wx+44,330,168,280);
+      x.fillStyle=j%4===1?"#7A4A3A":"#31556B";
+      x.fillRect(wx+58,344,140,252);
+      x.fillStyle="rgba(246,231,200,.85)";
+      x.beginPath(); x.arc(wx+128,440,44,0,Math.PI*2); x.fill();
+      x.fillStyle="rgba(49,85,107,.8)";
+      x.beginPath(); x.moveTo(wx+58,596); x.lineTo(wx+128,492);
+      x.lineTo(wx+198,596); x.closePath(); x.fill();
+    }
+    // plant silhouette at each bay edge (seamless: same at x=0 and x=2048)
+    x.fillStyle="#2E4A3A";
+    for(var leaf=0;leaf<7;leaf++){
+      var ang=-Math.PI/2+(leaf-3)*0.34;
+      x.save(); x.translate(wx,668); x.rotate(ang);
+      x.beginPath(); x.ellipse(0,-66,15,70,0,0,Math.PI*2); x.fill(); x.restore();
+    }
+    x.fillStyle="#8A5A3B"; x.fillRect(wx-26,660,52,58);
+  }
+  // sofa band
+  x.fillStyle="#E8DCC2";
+  for(var k=0;k<4;k++){
+    var sx=k*512+76;
+    x.beginPath();
+    if(x.roundRect) x.roundRect(sx,612,360,104,26); else x.rect(sx,612,360,104);
+    x.fill();
+    x.fillStyle="#C6A15B"; x.fillRect(sx+36,640,64,52);
+    x.fillStyle="#31556B"; x.fillRect(sx+260,640,64,52);
+    x.fillStyle="#E8DCC2";
+  }
+  // patterned tile floor in perspective
+  x.fillStyle="#7A5C3E"; x.fillRect(0,718,2048,306);
+  x.strokeStyle="rgba(246,231,200,.4)"; x.lineWidth=3;
+  for(var m=0;m<=16;m++){
+    x.beginPath(); x.moveTo(m*128,718); x.lineTo(m*128-220,1024); x.stroke();
+    x.beginPath(); x.moveTo(m*128,718); x.lineTo(m*128+220,1024); x.stroke();
+  }
+  [752,800,862,940].forEach(function(y){
+    x.beginPath(); x.moveTo(0,y); x.lineTo(2048,y); x.stroke();
+  });
+  return c;
+}
+
+/* ---------- load panorama ---------- */
+function setTitle(t){
+  // No title board / logo overlay on the viewer: title only names the tab.
+  currentTitle=t||"";
+  document.title=currentTitle||"VR 360°";
+}
+function showError(msg){
+  loadingEl.hidden=true;
+  errText.textContent=msg;
+  errBox.hidden=false;
+  $("openImgBtn").href=currentUrl||"#";
+  $("openImgBtn").style.display=/^https?:\/\//i.test(currentUrl)?"":"none";
+}
+function checkRatio(w,h){
+  var ratio=w/h;
+  if(ratio<1.75||ratio>2.3){
+    warnBar.textContent="Ảnh này tỉ lệ "+ratio.toFixed(2)+":1 — ảnh 360° chuẩn là 2:1 nên góc nhìn có thể bị méo.";
+    warnBar.classList.add("show");
+  }else warnBar.classList.remove("show");
+}
+function onReady(kind,img){
+  mode=kind;
+  glCanvas.hidden=(kind!=="gl");
+  flatCanvas.hidden=(kind!=="flat");
+  if(kind==="flat") flatImg=img;
+  loadingEl.hidden=true; errBox.hidden=true;
+  yaw=tYaw=HOME.yaw; pitch=tPitch=HOME.pitch; fov=tFov=HOME.fov;
+  velYaw=velPitch=0;
+  resize(); markDirty();
+  hintPill.classList.remove("gone");
+  clearTimeout(hintPill._t);
+  hintPill._t=setTimeout(function(){ hintPill.classList.add("gone"); },5200);
+}
+function loadPanorama(url,title,demo){
+  currentUrl=url; isDemo=!!demo;
+  setTitle(title);
+  errBox.hidden=true; loadingEl.hidden=false; warnBar.classList.remove("show");
+  var img=new Image();
+  img.crossOrigin="anonymous";
+  img.onload=function(){
+    checkRatio(img.naturalWidth,img.naturalHeight);
+    if(glReady&&uploadTexture(img)){ onReady("gl",img); return; }
+    onReady("flat",img);
+  };
+  img.onerror=function(){
+    if(demo){ loadDemo(); return; }
+    // Host may not send CORS headers: retry plain, draw with 2D fallback.
+    var img2=new Image();
+    img2.onload=function(){
+      checkRatio(img2.naturalWidth,img2.naturalHeight);
+      onReady("flat",img2);
+    };
+    img2.onerror=function(){
+      showError("Không tải được ảnh từ link này. Link có thể chưa công khai, cần đăng nhập, hoặc đã hết hạn. "+
+        "Hãy mở link ở chế độ ẩn danh để kiểm tra — khách chỉ xem được khi link ảnh mở công khai.");
+    };
+    img2.src=url;
+  };
+  img.src=url;
+}
+
+function loadDemo(){
+  currentUrl=""; isDemo=true; setTitle(DEMO_TITLE);
+  errBox.hidden=true; loadingEl.hidden=true; warnBar.classList.remove("show");
+  var c=proceduralPanorama();
+  if(glReady&&uploadTexture(c)){ onReady("gl",c); return; }
+  var img=new Image();
+  img.onload=function(){ onReady("flat",img); };
+  img.src=c.toDataURL("image/png");
+}
+
+/* ---------- pointer: drag + pinch + wheel + keys ---------- */
+var pointers=new Map(), pinchDist=0, pinchFov=72, lastX=0,lastY=0,lastMoveT=0;
+function hideHint(){ hintPill.classList.add("gone"); }
+function userInteract(){
+  if(autoSpin){ autoSpin=false; syncSpinBtn(); }
+  hideHint();
+}
+stage.addEventListener("pointerdown",function(e){
+  if(e.target.closest(".controls")||e.target.closest("#backBtn")||
+     e.target.closest(".errbox")) return;
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  dragging=true; velYaw=velPitch=0;
+  lastX=e.clientX; lastY=e.clientY; lastMoveT=performance.now();
+  if(pointers.size===2){
+    var pts=[...pointers.values()];
+    pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    pinchFov=tFov;
+  }
+  userInteract();
+});
+stage.addEventListener("pointermove",function(e){
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  var r=stage.getBoundingClientRect();
+  if(pointers.size===2){
+    var pts=[...pointers.values()];
+    var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    if(pinchDist>0) tFov=clamp(pinchFov*pinchDist/Math.max(20,d),28,100);
+    markDirty(); return;
+  }
+  var dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY;
+  var scale=(tFov*Math.PI/180)/Math.max(200,r.height);
+  tYaw-=dx*scale*1.15;
+  tPitch=clamp(tPitch+dy*scale,-1.45,1.45);
+  var now=performance.now(), dtm=Math.max(8,now-lastMoveT); lastMoveT=now;
+  velYaw=(-dx*scale*1.15)*(16/dtm);
+  velPitch=(dy*scale)*(16/dtm);
+  markDirty();
+});
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size<2) pinchDist=0;
+  if(pointers.size===0) dragging=false;
+  else{ var p=[...pointers.values()][0]; lastX=p.x; lastY=p.y; }
+}
+stage.addEventListener("pointerup",endPointer);
+stage.addEventListener("pointercancel",endPointer);
+stage.addEventListener("wheel",function(e){
+  e.preventDefault(); userInteract();
+  tFov=clamp(tFov*(e.deltaY>0?1.09:0.92),28,100); markDirty();
+},{passive:false});
+stage.addEventListener("dblclick",function(e){
+  if(e.target.closest(".controls")) return;
+  userInteract();
+  tFov=(tFov>52)?38:72; markDirty();
+});
+document.addEventListener("keydown",function(e){
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  var step=0.14, used=true;
+  if(e.key==="ArrowLeft") tYaw+=step;
+  else if(e.key==="ArrowRight") tYaw-=step;
+  else if(e.key==="ArrowUp") tPitch=clamp(tPitch+step,-1.45,1.45);
+  else if(e.key==="ArrowDown") tPitch=clamp(tPitch-step,-1.45,1.45);
+  else if(e.key==="+"||e.key==="=") tFov=clamp(tFov*0.88,28,100);
+  else if(e.key==="-") tFov=clamp(tFov*1.14,28,100);
+  else used=false;
+  if(used){ e.preventDefault(); userInteract(); markDirty(); }
+});
+
+/* ---------- controls ---------- */
+function syncSpinBtn(){ $("spinBtn").classList.toggle("on",autoSpin); }
+$("zoomInBtn").addEventListener("click",function(){ userInteract(); tFov=clamp(tFov*0.8,28,100); markDirty(); });
+$("zoomOutBtn").addEventListener("click",function(){ userInteract(); tFov=clamp(tFov*1.25,28,100); markDirty(); });
+$("resetBtn").addEventListener("click",function(){
+  userInteract();
+  // shortest way back to home yaw
+  var turns=Math.round(tYaw/(Math.PI*2));
+  tYaw=turns*Math.PI*2+HOME.yaw; tPitch=HOME.pitch; tFov=HOME.fov; markDirty();
+});
+$("spinBtn").addEventListener("click",function(){ autoSpin=!autoSpin; syncSpinBtn(); hideHint(); });
+$("fsBtn").addEventListener("click",function(){
+  if(document.fullscreenElement){ document.exitFullscreen(); return; }
+  if(!document.body.classList.contains("viewer-only")){
+    document.body.classList.add("viewer-only","from-creator"); resize();
+  }
+  if(stage.requestFullscreen) stage.requestFullscreen().catch(function(){});
+});
+$("backBtn").addEventListener("click",function(){
+  document.body.classList.remove("viewer-only","from-creator");
+  if(document.fullscreenElement) document.exitFullscreen();
+  resize();
+});
+$("retryBtn").addEventListener("click",function(){
+  if(currentUrl) loadPanorama(currentUrl,currentTitle,isDemo);
+});
+
+/* gyro */
+var gyroBtn=$("gyroBtn"), gyroBase=null;
+if("DeviceOrientationEvent" in window && ("ontouchstart" in window)) gyroBtn.hidden=false;
+function onGyro(e){
+  if(e.alpha===null) return;
+  if(!gyroBase) gyroBase={alpha:e.alpha,yaw:tYaw};
+  var dAlpha=((e.alpha-gyroBase.alpha+540)%360)-180;
+  tYaw=gyroBase.yaw-dAlpha*Math.PI/180;
+  if(e.beta!==null) tPitch=clamp((90-e.beta)*Math.PI/180,-1.2,1.2);
+  markDirty();
+}
+gyroBtn.addEventListener("click",function(){
+  if(gyroOn){
+    gyroOn=false; gyroBase=null;
+    window.removeEventListener("deviceorientation",onGyro);
+    gyroBtn.classList.remove("on"); return;
+  }
+  function start(){
+    gyroOn=true; gyroBase=null; autoSpin=false; syncSpinBtn();
+    window.addEventListener("deviceorientation",onGyro);
+    gyroBtn.classList.add("on"); hideHint();
+  }
+  if(typeof DeviceOrientationEvent!=="undefined" &&
+     typeof DeviceOrientationEvent.requestPermission==="function"){
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if(r==="granted") start();
+    }).catch(function(){});
+  }else start();
+});
+
+/* ---------- creator: build link + QR ---------- */
+var imgUrlEl=$("imgUrl"), titleEl=$("tourTitle"), baseEl=$("baseUrl");
+var formMsg=$("formMsg"), resultEl=$("result"), shareLinkEl=$("shareLink");
+var lastShareLink="";
+
+function showMsg(text,kind){
+  formMsg.textContent=text;
+  formMsg.className="msg "+kind;
+}
+function clearMsg(){ formMsg.className="msg"; formMsg.textContent=""; }
+function validHttpUrl(s){
+  try{ var u=new URL(s); return u.protocol==="https:"||u.protocol==="http:"; }
+  catch(e){ return false; }
+}
+function buildShareLink(){
+  var img=imgUrlEl.value.trim(), base=baseEl.value.trim(), title=titleEl.value.trim();
+  if(!img){ showMsg("Chưa có link ảnh 360°. Dán link ảnh công khai (ImgBB/Cloudinary) vào ô đầu tiên.","err"); imgUrlEl.focus(); return null; }
+  if(!validHttpUrl(img)){ showMsg("Link ảnh chưa đúng dạng. Cần link trực tiếp bắt đầu bằng https:// và mở được ở chế độ ẩn danh.","err"); imgUrlEl.focus(); return null; }
+  if(/gemini\.google|share\.gemini/i.test(img)){
+    showMsg("Đây là link Gemini — khách mở sẽ bị bắt đăng nhập. Hãy đưa ảnh lên ImgBB/Cloudinary rồi dán link ảnh trực tiếp.","err");
+    return null;
+  }
+  if(!validHttpUrl(base)){ showMsg("Địa chỉ viewer chưa đúng dạng https://…","err"); baseEl.focus(); return null; }
+  if(base.indexOf("?")===-1 && !/\/$/.test(base)) base+="/";
+  var sep=base.indexOf("?")>=0?"&":"?";
+  var link=base+sep+"vr360="+encodeURIComponent(img);
+  if(title) link+="&title="+encodeURIComponent(title);
+  return {link:link,img:img,title:title};
+}
+function drawQR(text){
+  var canvas=$("qrCanvas"), ctx=canvas.getContext("2d");
+  ctx.fillStyle="#FFFFFF"; ctx.fillRect(0,0,512,512);
+  if(typeof qrcode==="undefined"){
+    ctx.fillStyle="#101E33"; ctx.font="600 26px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Chưa tải được thư viện QR",256,240);
+    ctx.font="22px sans-serif"; ctx.fillText("Hãy sao chép link để gửi khách",256,282);
+    return false;
+  }
+  var qr=null;
+  ["M","L"].forEach(function(level){
+    if(qr) return;
+    try{ var q=qrcode(0,level); q.addData(text); q.make(); qr=q; }catch(e){}
+  });
+  if(!qr){
+    ctx.fillStyle="#101E33"; ctx.font="600 25px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Link quá dài để tạo QR",256,240);
+    ctx.font="21px sans-serif"; ctx.fillText("Rút ngắn link ảnh rồi tạo lại",256,282);
+    return false;
+  }
+  var n=qr.getModuleCount(), quiet=4, cell=512/(n+quiet*2);
+  ctx.fillStyle="#101E33";
+  for(var r=0;r<n;r++) for(var c=0;c<n;c++)
+    if(qr.isDark(r,c))
+      ctx.fillRect(Math.floor((c+quiet)*cell),Math.floor((r+quiet)*cell),
+                   Math.ceil(cell),Math.ceil(cell));
+  return true;
+}
+function makeLink(loadPreview){
+  clearMsg();
+  var built=buildShareLink();
+  if(!built) return null;
+  lastShareLink=built.link;
+  shareLinkEl.value=built.link;
+  $("openBtn").href=built.link;
+  resultEl.classList.add("show");
+  var qrOk=drawQR(built.link);
+  var warn=/^http:\/\//i.test(built.img)
+    ? " Lưu ý: link ảnh đang là http — trang https có thể chặn, nên đổi sang https." : "";
+  showMsg("Đã tạo link"+(qrOk?" và mã QR":"")+". Bấm “Mở thử như khách” để kiểm tra ở góc nhìn khách trước khi gửi."+warn,"ok");
+  if(loadPreview) loadPanorama(built.img,built.title||"Tour VR 360°",false);
+  return built;
+}
+$("makeBtn").addEventListener("click",function(){ makeLink(true); });
+$("previewBtn").addEventListener("click",function(){
+  var built=makeLink(false);
+  if(!built) return;
+  document.body.classList.add("viewer-only","from-creator");
+  resize();
+  loadPanorama(built.img,built.title||"Tour VR 360°",false);
+});
+$("sampleBtn").addEventListener("click",function(){
+  clearMsg(); resultEl.classList.remove("show"); lastShareLink="";
+  loadDemo();
+  showMsg("Đang xem ảnh mẫu. Dán link ảnh 360° thật của bạn rồi bấm “Tạo link & QR” để gửi khách.","ok");
+});
+function previewLocalFile(f){
+  if(!f) return;
+  if(f.type&&f.type.indexOf("image/")!==0){
+    showMsg("File này không phải ảnh. Hãy chọn ảnh equirectangular tỉ lệ 2:1 (JPG/PNG/WebP).","err");
+    return;
+  }
+  clearMsg(); resultEl.classList.remove("show"); lastShareLink="";
+  loadPanorama(URL.createObjectURL(f),f.name.replace(/\.[^.]+$/,""),false);
+  showMsg("Đang xem thử ảnh từ máy. Ảnh này chưa có link công khai nên chưa gửi khách được — "+
+    "đưa ảnh lên ImgBB/Cloudinary rồi dán link vào ô trên để tạo QR.","ok");
+}
+$("fileInput").addEventListener("change",function(e){
+  previewLocalFile(e.target.files&&e.target.files[0]);
+  e.target.value="";
+});
+var dropOverlay=$("dropOverlay"), dragDepth=0;
+window.addEventListener("dragenter",function(e){
+  e.preventDefault(); dragDepth++; dropOverlay.classList.add("show");
+});
+window.addEventListener("dragover",function(e){ e.preventDefault(); });
+window.addEventListener("dragleave",function(e){
+  dragDepth=Math.max(0,dragDepth-1);
+  if(dragDepth===0) dropOverlay.classList.remove("show");
+});
+window.addEventListener("drop",function(e){
+  e.preventDefault(); dragDepth=0; dropOverlay.classList.remove("show");
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f){
+    if(document.body.classList.contains("viewer-only")&&
+       !document.body.classList.contains("from-creator")){
+      document.body.classList.add("from-creator");
+    }
+    previewLocalFile(f);
+  }
+});
+
+function copyText(text,btn,label){
+  function done(){
+    var old=btn.textContent; btn.textContent="Đã sao chép ✓";
+    setTimeout(function(){ btn.textContent=label||old; },1800);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+$("copyBtn").addEventListener("click",function(){
+  if(lastShareLink) copyText(lastShareLink,this,"Sao chép link");
+});
+$("dlQrBtn").addEventListener("click",function(){
+  if(!lastShareLink) return;
+  var title=titleEl.value.trim()||"Tour VR 360°";
+  var c=document.createElement("canvas"); c.width=900; c.height=1180;
+  var x=c.getContext("2d");
+  x.fillStyle="#101E33"; x.fillRect(0,0,900,1180);
+  x.fillStyle="#C6A15B"; x.fillRect(0,0,900,10);
+  x.textAlign="center";
+  x.fillStyle="#F2EEE4"; x.font="600 44px Oswald, sans-serif";
+  x.fillText("TD STUDIO",450,104);
+  x.fillStyle="#C6A15B"; x.font="500 25px Oswald, sans-serif";
+  x.fillText("KIẾN TRÚC • NỘI THẤT • VIDEO",450,146);
+  x.fillStyle="#FFFFFF";
+  var r=28, qx=110,qy=196,qs=680;
+  x.beginPath();
+  x.moveTo(qx+r,qy); x.arcTo(qx+qs,qy,qx+qs,qy+qs,r); x.arcTo(qx+qs,qy+qs,qx,qy+qs,r);
+  x.arcTo(qx,qy+qs,qx,qy,r); x.arcTo(qx,qy,qx+qs,qy,r); x.closePath(); x.fill();
+  x.drawImage($("qrCanvas"),qx+24,qy+24,qs-48,qs-48);
+  x.fillStyle="#F2EEE4"; x.font="600 40px 'Be Vietnam Pro', sans-serif";
+  var words=title.split(/\s+/), lines=[], line="";
+  words.forEach(function(w){
+    if(x.measureText(line+" "+w).width>760&&line){ lines.push(line); line=w; }
+    else line=line?line+" "+w:w;
+  });
+  if(line) lines.push(line);
+  lines.slice(0,2).forEach(function(l,i){ x.fillText(l,450,952+i*50); });
+  x.fillStyle="#A9B4C6"; x.font="400 29px 'Be Vietnam Pro', sans-serif";
+  x.fillText("Quét mã để xem VR 360° — kéo để xoay",450,952+Math.min(2,lines.length)*50+16);
+  var a=document.createElement("a");
+  a.download="qr-vr360-td-studio.png";
+  a.href=c.toDataURL("image/png");
+  a.click();
+});
+
+/* integration snippet + viewer download */
+function refreshCode(){
+  var base=baseEl.value.trim()||"https://lethanhdong236-netizen.github.io/simba-archi-ai-studio/vr360/";
+  $("codeBox").textContent=
+    "// Link gửi khách + nội dung mã QR (thay cho link ảnh phẳng):\n"+
+    "const viewerBase = \""+base+"\";\n"+
+    "const shareLink = viewerBase\n"+
+    "  + \"?vr360=\" + encodeURIComponent(imageUrl)   // link ảnh 360° công khai\n"+
+    "  + \"&title=\" + encodeURIComponent(tourTitle);\n"+
+    "// QR mã hóa shareLink — khách quét là xoay xem ngay.";
+}
+baseEl.addEventListener("input",refreshCode);
+refreshCode();
+$("copyCodeBtn").addEventListener("click",function(){
+  copyText($("codeBox").textContent,this,"Sao chép đoạn mã");
+});
+$("dlViewerBtn").addEventListener("click",function(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.download="index.html";
+  a.href=URL.createObjectURL(blob);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+});
+
+/* ---------- entry: customer link vs creator ---------- */
+function params(){
+  var p=new URLSearchParams(window.location.search);
+  if(!p.get("vr360")&&window.location.hash.length>1){
+    var h=new URLSearchParams(window.location.hash.slice(1));
+    h.forEach(function(v,k){ if(!p.get(k)) p.set(k,v); });
+  }
+  return p;
+}
+var p=params();
+var imgParam=p.get("vr360")||p.get("img")||p.get("image")||p.get("url");
+syncSpinBtn();
+resize();
+if(imgParam){
+  document.body.classList.add("viewer-only");
+  resize();
+  if(validHttpUrl(imgParam)){
+    loadPanorama(imgParam,p.get("title")||"Tour VR 360°",false);
+  }else{
+    setTitle(p.get("title")||"Tour VR 360°");
+    currentUrl="";
+    showError("Link xem 360° chưa đúng dạng. Hãy xin lại link hoặc mã QR mới từ TD STUDIO.");
+    $("retryBtn").style.display="none";
+  }
+}else{
+  loadDemo();
+}
+})();
+</script>
+</body>
+</html>
