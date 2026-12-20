@@ -302,6 +302,10 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <button type="button" onclick="tdOpenVr360()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 border border-amber-400 text-xs font-bold text-studio-950 flex items-center gap-1.5 transition">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                <span>Link VR 360°</span>
+            </button>
             <button type="button" onclick="resetAllSettings()" class="px-3 py-1.5 rounded-xl bg-studio-900 hover:bg-studio-800 border border-studio-800 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 <span>Đặt lại</span>
@@ -3904,6 +3908,227 @@ Create a unified Master Spatial Continuity Bible in JSON so that every view shar
             });
         };
     </script>
+
+<!-- TD STUDIO VR360 LINK/QR MODULE v1 -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<div id="td-vr360-modal" style="display:none;position:fixed;inset:0;z-index:99990;background:rgba(3,6,12,.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif">
+ <div style="width:min(760px,100%);max-height:92vh;overflow:auto;background:#10141d;border:1px solid #2a3349;border-radius:20px;padding:22px;color:#e2e8f0;box-shadow:0 24px 80px rgba(0,0,0,.6)">
+  <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start">
+   <div>
+    <h2 style="margin:0;font-size:22px;color:#fff">Link VR 360° gửi khách</h2>
+    <p style="margin:6px 0 0;color:#94a3b8;font-size:13px;line-height:1.55">Tạo link và mã QR từ ảnh equirectangular tỉ lệ 2:1. Khách mở hoặc quét là kéo xoay xem ngay, không cần đăng nhập.</p>
+   </div>
+   <button id="td-vr360-close" type="button" aria-label="Đóng" style="border:1px solid #2a3349;background:#090b10;color:#e2e8f0;border-radius:10px;width:38px;height:38px;font-size:20px;cursor:pointer">×</button>
+  </div>
+
+  <label style="display:block;margin:18px 0 6px;font-size:13px;font-weight:700;color:#fbbf24">Tên tour</label>
+  <input id="td-vr360-title" type="text" placeholder="Ví dụ: Phòng khách căn hộ A" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff">
+
+  <label style="display:block;margin:16px 0 6px;font-size:13px;font-weight:700;color:#fbbf24">Cách đưa ảnh lên</label>
+  <select id="td-vr360-method" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff">
+   <option value="paste">Dán URL ảnh công khai</option>
+   <option value="imgbb">Tải ảnh lên ImgBB của tôi</option>
+   <option value="cloudinary">Tải ảnh lên Cloudinary của tôi</option>
+  </select>
+
+  <div id="td-vr360-paste-box">
+   <label style="display:block;margin:16px 0 6px;font-size:13px;font-weight:700;color:#fbbf24">URL ảnh 360° trực tiếp</label>
+   <input id="td-vr360-url" type="url" placeholder="https://.../anh-360.jpg" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff">
+   <p style="margin:6px 0 0;color:#94a3b8;font-size:12px;line-height:1.5">Link phải mở công khai ở chế độ ẩn danh và cho phép CORS. Không dùng link Gemini hoặc link Drive dạng uc?export=download.</p>
+  </div>
+
+  <div id="td-vr360-file-box" style="display:none">
+   <label style="display:block;margin:16px 0 6px;font-size:13px;font-weight:700;color:#fbbf24">Ảnh VR 360° tỉ lệ 2:1</label>
+   <input id="td-vr360-file" type="file" accept="image/*" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff">
+   <div id="td-vr360-file-info" style="margin-top:6px;color:#94a3b8;font-size:12px"></div>
+  </div>
+
+  <div id="td-vr360-imgbb-box" style="display:none">
+   <label style="display:block;margin:16px 0 6px;font-size:13px;font-weight:700;color:#fbbf24">ImgBB API Key của bạn</label>
+   <input id="td-vr360-imgbb-key" type="password" autocomplete="off" placeholder="Nhập một lần, chỉ lưu trên máy này" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff">
+  </div>
+
+  <div id="td-vr360-cloudinary-box" style="display:none">
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div>
+     <label style="display:block;margin:16px 0 6px;font-size:13px;font-weight:700;color:#fbbf24">Cloudinary Cloud Name</label>
+     <input id="td-vr360-cloud-name" type="text" autocomplete="off" placeholder="cloud-name" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff">
+    </div>
+    <div>
+     <label style="display:block;margin:16px 0 6px;font-size:13px;font-weight:700;color:#fbbf24">Unsigned Upload Preset</label>
+     <input id="td-vr360-cloud-preset" type="text" autocomplete="off" placeholder="upload-preset" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff">
+    </div>
+   </div>
+   <p style="margin:6px 0 0;color:#94a3b8;font-size:12px;line-height:1.5">Chỉ dùng preset Unsigned. Không nhập API Secret vào app.</p>
+  </div>
+
+  <button id="td-vr360-create" type="button" style="width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:#c6a15b;color:#101e33;font-weight:900;font-size:15px;cursor:pointer">Tạo Link &amp; QR gửi khách</button>
+  <div id="td-vr360-status" style="min-height:20px;margin-top:10px;font-size:13px;line-height:1.55;color:#94a3b8"></div>
+
+  <div id="td-vr360-result" style="display:none;margin-top:14px;border-top:1px solid #2a3349;padding-top:18px">
+   <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+    <canvas id="td-vr360-qr" width="512" height="512" style="width:190px;height:190px;background:#fff;border-radius:14px;flex:none"></canvas>
+    <div style="flex:1;min-width:250px">
+     <label style="display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:#fbbf24">Link khách xem VR 360°</label>
+     <textarea id="td-vr360-link" readonly rows="4" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#fff;font-size:12px;word-break:break-all"></textarea>
+     <label style="display:block;margin:12px 0 6px;font-size:12px;font-weight:700;color:#94a3b8">URL ảnh gốc</label>
+     <input id="td-vr360-image-url" readonly type="text" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #2a3349;background:#090b10;color:#cbd5e1;font-size:12px">
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button id="td-vr360-copy" type="button" style="padding:10px 13px;border:0;border-radius:10px;background:#c6a15b;color:#101e33;font-weight:800;cursor:pointer">Sao chép link khách</button>
+      <button id="td-vr360-share" type="button" style="padding:10px 13px;border:1px solid #2a3349;border-radius:10px;background:#090b10;color:#fff;font-weight:700;cursor:pointer">Chia sẻ</button>
+      <a id="td-vr360-open" href="#" target="_blank" rel="noopener" style="padding:10px 13px;border:1px solid #2a3349;border-radius:10px;background:#090b10;color:#fff;font-weight:700;text-decoration:none">Mở xem thử</a>
+      <button id="td-vr360-download-qr" type="button" style="padding:10px 13px;border:1px solid #2a3349;border-radius:10px;background:#090b10;color:#fff;font-weight:700;cursor:pointer">Tải QR</button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div style="margin-top:20px;border-top:1px solid #2a3349;padding-top:14px">
+   <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:8px">Tour đã tạo trên máy này</div>
+   <div id="td-vr360-saved" style="display:grid;gap:8px;color:#94a3b8;font-size:13px">Chưa có tour nào.</div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ var VIEWER='https://lethanhdong236-netizen.github.io/simba-archi-ai-studio/vr360/';
+ var $=function(id){return document.getElementById(id);};
+ var modal=$('td-vr360-modal'), method=$('td-vr360-method'), status=$('td-vr360-status');
+ var lastLink='', lastTitle='';
+ function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch(e){return '';}}
+ function setStatus(text,color){status.textContent=text||'';status.style.color=color||'#94a3b8';}
+ function syncMethod(){
+  var m=method.value;
+  $('td-vr360-paste-box').style.display=m==='paste'?'block':'none';
+  $('td-vr360-file-box').style.display=m==='paste'?'none':'block';
+  $('td-vr360-imgbb-box').style.display=m==='imgbb'?'block':'none';
+  $('td-vr360-cloudinary-box').style.display=m==='cloudinary'?'block':'none';
+ }
+ method.addEventListener('change',syncMethod);
+ $('td-vr360-imgbb-key').value=store('td-vr360-imgbb-key');
+ $('td-vr360-cloud-name').value=store('td-vr360-cloud-name');
+ $('td-vr360-cloud-preset').value=store('td-vr360-cloud-preset');
+ syncMethod();
+
+ window.tdOpenVr360=function(){modal.style.display='flex';renderSaved();};
+ $('td-vr360-close').onclick=function(){modal.style.display='none';};
+ modal.addEventListener('click',function(e){if(e.target===modal)modal.style.display='none';});
+
+ $('td-vr360-file').addEventListener('change',function(){
+  var f=this.files&&this.files[0], info=$('td-vr360-file-info');
+  if(!f){info.textContent='';return;}
+  var url=URL.createObjectURL(f), img=new Image();
+  img.onload=function(){
+   var ratio=img.naturalWidth/img.naturalHeight;
+   info.textContent=f.name+' · '+img.naturalWidth+'×'+img.naturalHeight+' · '+(f.size/1048576).toFixed(2)+' MB'+(Math.abs(ratio-2)>0.08?' · Cảnh báo: chưa đúng tỉ lệ 2:1':' · Đúng tỉ lệ 2:1');
+   info.style.color=Math.abs(ratio-2)>0.08?'#fca5a5':'#6ee7b7';
+   URL.revokeObjectURL(url);
+  };
+  img.onerror=function(){info.textContent='Không đọc được ảnh này.';info.style.color='#fca5a5';URL.revokeObjectURL(url);};
+  img.src=url;
+ });
+
+ function validUrl(s){try{var u=new URL(s);return u.protocol==='https:';}catch(e){return false;}}
+ async function uploadImgbb(file,key,title){
+  var fd=new FormData();fd.append('image',file);if(title)fd.append('name',title);
+  var r=await fetch('https://api.imgbb.com/1/upload?key='+encodeURIComponent(key),{method:'POST',body:fd});
+  var d=await r.json().catch(function(){return {};});
+  if(!r.ok||!d.data||!(d.data.url||d.data.display_url))throw new Error((d.error&&d.error.message)||'ImgBB từ chối tải ảnh. Kiểm tra API Key và quota.');
+  return d.data.url||d.data.display_url;
+ }
+ async function uploadCloudinary(file,cloud,preset){
+  var fd=new FormData();fd.append('file',file);fd.append('upload_preset',preset);
+  var r=await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cloud)+'/image/upload',{method:'POST',body:fd});
+  var d=await r.json().catch(function(){return {};});
+  if(!r.ok||!d.secure_url)throw new Error((d.error&&d.error.message)||'Cloudinary từ chối tải ảnh. Kiểm tra Cloud Name và Unsigned Preset.');
+  return d.secure_url;
+ }
+ function drawQr(text){
+  var canvas=$('td-vr360-qr'),ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,512,512);
+  if(typeof qrcode==='undefined')throw new Error('Chưa tải được thư viện QR. Hãy kiểm tra mạng rồi thử lại.');
+  var qr=null;
+  ['M','L'].forEach(function(level){if(qr)return;try{var q=qrcode(0,level);q.addData(text);q.make();qr=q;}catch(e){}});
+  if(!qr)throw new Error('Link quá dài để tạo QR. Hãy dùng link ảnh ngắn hơn.');
+  var n=qr.getModuleCount(),quiet=4,cell=512/(n+quiet*2);ctx.fillStyle='#101e33';
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.floor((c+quiet)*cell),Math.floor((r+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
+ }
+ function savedTours(){try{return JSON.parse(localStorage.getItem('td-vr360-tours')||'[]');}catch(e){return [];}}
+ function renderSaved(){
+  var box=$('td-vr360-saved'),items=savedTours();box.innerHTML='';
+  if(!items.length){box.textContent='Chưa có tour nào.';return;}
+  items.slice(0,20).forEach(function(item){
+   var b=document.createElement('button');b.type='button';
+   b.textContent=(item.title||'Tour VR 360°')+' — mở link khách';
+   b.style.cssText='text-align:left;padding:10px 12px;border:1px solid #2a3349;border-radius:10px;background:#090b10;color:#e2e8f0;cursor:pointer';
+   b.onclick=function(){showResult(item.title,item.image,item.link,false);};
+   box.appendChild(b);
+  });
+ }
+ function showResult(title,image,link,save){
+  lastTitle=title||'Tour VR 360°';lastLink=link;
+  $('td-vr360-title').value=lastTitle;
+  $('td-vr360-link').value=link;
+  $('td-vr360-image-url').value=image;
+  $('td-vr360-open').href=link;
+  drawQr(link);
+  $('td-vr360-result').style.display='block';
+  if(save){
+   var items=savedTours().filter(function(x){return x.link!==link;});
+   items.unshift({title:lastTitle,image:image,link:link,createdAt:Date.now()});
+   try{localStorage.setItem('td-vr360-tours',JSON.stringify(items.slice(0,20)));}catch(e){}
+   renderSaved();
+  }
+ }
+ $('td-vr360-create').onclick=async function(){
+  var btn=this,title=$('td-vr360-title').value.trim()||'Tour VR 360°',image='';
+  btn.disabled=true;btn.style.opacity='.55';setStatus('Đang tạo link khách…');
+  try{
+   if(method.value==='paste'){
+    image=$('td-vr360-url').value.trim();
+    if(!validUrl(image))throw new Error('URL ảnh chưa đúng dạng https:// hoặc chưa phải link trực tiếp.');
+    if(/gemini\.google|share\.gemini/i.test(image))throw new Error('Đây là link Gemini, khách sẽ bị bắt đăng nhập. Hãy dùng link ảnh trực tiếp.');
+    if(/drive\.google\.com\/uc\?/i.test(image))throw new Error('Link Drive dạng uc?export=download bị chặn CORS. Hãy tải ảnh qua ImgBB/Cloudinary hoặc dùng URL ảnh trực tiếp khác.');
+   }else{
+    var file=$('td-vr360-file').files&&$('td-vr360-file').files[0];
+    if(!file)throw new Error('Hãy chọn ảnh VR 360° tỉ lệ 2:1 trước.');
+    if(method.value==='imgbb'){
+     var key=$('td-vr360-imgbb-key').value.trim();
+     if(!key)throw new Error('Hãy nhập ImgBB API Key của bạn. Khóa chỉ lưu trên máy này.');
+     store('td-vr360-imgbb-key',key);setStatus('Đang tải ảnh lên ImgBB…');
+     image=await uploadImgbb(file,key,title);
+    }else{
+     var cloud=$('td-vr360-cloud-name').value.trim(),preset=$('td-vr360-cloud-preset').value.trim();
+     if(!cloud||!preset)throw new Error('Hãy nhập Cloudinary Cloud Name và Unsigned Upload Preset.');
+     store('td-vr360-cloud-name',cloud);store('td-vr360-cloud-preset',preset);
+     setStatus('Đang tải ảnh lên Cloudinary…');
+     image=await uploadCloudinary(file,cloud,preset);
+    }
+   }
+   var link=VIEWER+'?vr360='+encodeURIComponent(image)+'&title='+encodeURIComponent(title);
+   showResult(title,image,link,true);
+   setStatus('Đã tạo Link & QR gửi khách. Bấm “Mở xem thử” để kiểm tra trước khi gửi.','#6ee7b7');
+  }catch(e){setStatus(e.message||'Chưa tạo được link. Hãy kiểm tra lại ảnh và cấu hình.','#fca5a5');}
+  btn.disabled=false;btn.style.opacity='1';
+ };
+ $('td-vr360-copy').onclick=async function(){
+  if(!lastLink)return;
+  try{await navigator.clipboard.writeText(lastLink);setStatus('Đã sao chép link khách.','#6ee7b7');}
+  catch(e){$('td-vr360-link').select();document.execCommand('copy');setStatus('Đã sao chép link khách.','#6ee7b7');}
+ };
+ $('td-vr360-share').onclick=async function(){
+  if(!lastLink)return;
+  if(navigator.share){try{await navigator.share({title:lastTitle,text:lastTitle,url:lastLink});return;}catch(e){if(e.name==='AbortError')return;}}
+  $('td-vr360-copy').click();
+ };
+ $('td-vr360-download-qr').onclick=function(){
+  if(!lastLink)return;
+  var a=document.createElement('a');a.download='qr-vr360-td-studio.png';a.href=$('td-vr360-qr').toDataURL('image/png');a.click();
+ };
+ renderSaved();
+})();
+</script>
+<!-- /TD STUDIO VR360 LINK/QR MODULE -->
 
 <!-- KHOA DANG NHAP + MA KICH HOAT TD STUDIO v3: trial khong gia han lai duoc, khong ha cap vinh vien, nut dang xuat/doi ma, nhap khoa Gemini -->
 <div id="td-lock" style="position:fixed;inset:0;z-index:99999;background:#090b10;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif">
